@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light;
+  --canvas: #edf2eb;
+  --paper: #fcfdf9;
+  --ink: #173a33;
+  --muted: #52665d;
+  --line: #c9d6cb;
+  --action: #245c49;
+  --selected: #e2eee5;
+  --accent: #c19742;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { margin: 0 auto; padding: 2rem 1.15rem 3rem; }
+.form-layout { max-width: 47rem; }
+.admin-layout { max-width: 88rem; }
+.masthead { padding: .2rem .2rem 1.4rem; }
+.masthead .date { color: var(--muted); font-weight: 650; margin: 0 0 .45rem; }
+h1 { margin: 0; max-width: 20ch; font: 700 clamp(2rem, 5vw, 3.25rem)/1.07 Georgia, serif; }
+p { margin: .55rem 0 0; }
+.masthead > p { max-width: 58ch; }
+form { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: .6rem; padding: 0 1.25rem 1.3rem; }
+fieldset { border: 0; min-width: 0; padding: 0; margin: 1.6rem 0; }
+legend { font-size: 1.19rem; font-weight: 700; padding: 0; margin-bottom: .6rem; }
+fieldset > p { color: var(--muted); margin: 0 0 .6rem; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.time-fields input { min-width: 0; }
+fieldset > .hint { margin: .35rem 0 .75rem; font-size: .9rem; }
+label { display: block; font-weight: 580; }
+fieldset > label:not(:first-child) { margin-top: .75rem; }
+input, select, textarea, button { font: inherit; }
+input:not([type=radio]):not([type=checkbox]), select, textarea {
+  display: block; width: 100%; margin-top: .25rem; padding: .62rem .68rem;
+  color: var(--ink); background: white; border: 1px solid #879d90; border-radius: .34rem; min-height: 2.8rem;
+}
+textarea { resize: vertical; }
+select {
+  appearance: none;
+  padding-right: 1.8rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - .95rem) 50%, calc(100% - .65rem) 50%;
+  background-size: .3rem .3rem;
+  background-repeat: no-repeat;
+}
+.choices { display: grid; gap: .36rem; }
+.choices label { display: flex; align-items: flex-start; gap: .65rem; padding: .6rem .72rem; min-height: 2.8rem; border: 1px solid var(--line); border-radius: .34rem; cursor: pointer; }
+.choices label:has(input:checked) { background: var(--selected); border-color: var(--action); }
+input[type=radio], input[type=checkbox] { margin: .25em 0 0; accent-color: var(--action); }
+.optional, .footnote { color: var(--muted); font-size: .9rem; font-weight: 400; }
+button, .button { display: inline-block; padding: .64rem .95rem; min-height: 2.8rem; border: 1px solid transparent; border-radius: .34rem; font-weight: 650; color: white; background: var(--action); text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .7; cursor: wait; }
+:focus-visible { outline: 3px solid #a47722; outline-offset: 3px; }
+.festival-header { background: #29514b; color: #f0efea; }
+.festival-header-inner { padding: .65rem clamp(.85rem, 2.5vw, 3.75rem); font-weight: 650; }
+.form-layout { padding: 1.15rem .85rem 1.35rem; }
+.form-intro { margin-bottom: .85rem; }
+.form-intro h1 { max-width: none; font-size: clamp(1.7rem, 3.7vw, 2.9rem); }
+#intake { border: 0; border-top: 4px solid var(--accent); padding: 1rem 1.25rem; }
+.step-grid { display: grid; align-items: start; gap: 1rem; }
+.step-panel { min-width: 0; }
+.step-panel h2, #parking-dialog h2 { font-size: 1.25rem; margin: 0 0 .45rem; }
+.step-panel fieldset { margin: .65rem 0 0; }
+.step-panel > label + label, .step-panel > label + fieldset { margin-top: .65rem; }
+.step-panel small { display: block; color: var(--muted); font-weight: 400; }
+#intake .choices label { border: 0; padding: .24rem 0; min-height: 1.85rem; align-items: baseline; }
+#intake .choices label:has(input:checked) { background: transparent; }
+#intake .choices input { flex: none; margin-block: 0; }
+#intake .choices { gap: .1rem; }
+#intake legend { font-size: 1rem; margin-bottom: .25rem; }
+#intake footer { border: 0; margin-top: .7rem; }
+#intake #status { font-weight: 650; }
+#intake #status:empty { display: none; }
+.parking-choice { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .75rem; }
+#intake .link-button { background: transparent; color: var(--action); padding: 0; min-height: 1.65rem; text-decoration: underline; text-underline-offset: .15em; border: 0; font-size: .88em; }
+#parking-dialog {
+  width: min(100% - 1.25rem, 27rem); max-height: calc(100dvh - 1.25rem);
+  margin: auto; padding: 1rem; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: .6rem; box-shadow: 0 .75rem 2rem #14332b45;
+}
+#parking-dialog::backdrop { background: #14332b48; }
+#parking-fields, #car-fields { margin-block: .4rem; }
+#car-fields > label { margin-top: .5rem; }
+.parking-actions { display: flex; justify-content: end; gap: .5rem; margin-top: .9rem; }
+button.secondary { background: var(--paper); border-color: var(--line); color: var(--action); }
+@media (min-width: 56.25rem) {
+  body { min-height: 100svh; display: flex; flex-direction: column; }
+  .form-layout { width: 100%; max-width: none; padding-inline: clamp(1.15rem, 2vw, 2.8rem); display: flex; flex: 1; flex-direction: column; }
+  #intake { flex: 1; display: flex; flex-direction: column; }
+  .step-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.75vw, 3rem); }
+  #intake footer { margin-top: auto; }
+}
+@media (max-width: 36rem) {
+  #intake { padding-inline: .85rem; }
+  footer button { width: 100%; }
+}
+@media (min-width: 56.25rem) and (max-height: 800px) {
+  .festival-header-inner { padding-block: .4rem; }
+  .form-layout { padding-block: .75rem; }
+  .form-intro { margin-bottom: .55rem; }
+  .form-intro h1 { font-size: clamp(1.7rem, 5.2vh, 2.45rem); }
+  #intake { padding-block: .65rem; }
+  #intake fieldset, #intake fieldset > label { margin-top: .32rem; margin-bottom: 0; }
+  #intake legend { margin-bottom: .12rem; }
+  #intake input:not([type=checkbox],[type=radio]), #intake select {
+    min-height: 2.25rem; padding-block: .26rem; margin-top: .14rem;
+  }
+  #intake .choices label { min-height: 1.55rem; padding-block: .14rem; }
+  #intake footer { padding-top: .35rem; }
+  #intake button[type=submit] { min-height: 2.4rem; padding-block: .35rem; }
+  #intake #status { display: inline; margin-inline-start: .55rem; }
+  #intake #status:empty { display: none; }
+}
