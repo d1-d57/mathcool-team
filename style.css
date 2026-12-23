@@ -67,6 +67,8 @@ button:disabled { opacity: .7; cursor: wait; }
 .step-panel fieldset { margin: .65rem 0 0; }
 .step-panel > label + label, .step-panel > label + fieldset { margin-top: .65rem; }
 .step-panel small { display: block; color: var(--muted); font-weight: 400; }
+.grade-options .choices { display: flex; flex-wrap: wrap; column-gap: .85rem; }
+#contact-fields .columns { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
 #intake .choices label { border: 0; padding: .24rem 0; min-height: 1.85rem; align-items: baseline; }
 #intake .choices label:has(input:checked) { background: transparent; }
 #intake .choices input { flex: none; margin-block: 0; }

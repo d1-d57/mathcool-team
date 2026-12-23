@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://math-kluychiki.ru; base-uri 'none'; form-action 'none'">
   <title>Новогодняя олимпиада MathCool</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="form.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="form.js?v=3"></script>
 </head>
 <body>
   <header class="festival-header"><div class="festival-header-inner">MathCool · Лицей Нюберг на Павелецкой</div></header>
@@ -22,11 +22,20 @@
       <div class="step-grid">
         <section class="step-panel" aria-labelledby="about-title">
           <h2 id="about-title">О вас</h2>
-          <label>Фамилия, имя, отчество
+          <label>Фамилия, имя, отчество (как в паспорте)
             <input name="name" maxlength="120" autocomplete="name" required>
-            <small>Как в паспорте. Отчество укажите, если есть.</small>
           </label>
-          <label>Telegram <input name="telegram" maxlength="100" placeholder="@username или имя профиля" required></label>
+          <label id="telegram-field">Telegram <input name="telegram" maxlength="100" placeholder="@username или имя профиля" required></label>
+          <div class="choices">
+            <label><input type="checkbox" name="no_telegram"> У меня нет Telegram</label>
+          </div>
+          <fieldset id="contact-fields" hidden disabled>
+            <legend>Укажите телефон или почту</legend>
+            <div class="columns">
+              <label>Телефон <input type="tel" name="phone" maxlength="40" autocomplete="tel"></label>
+              <label>Почта <input type="email" name="email" maxlength="150" autocomplete="email"></label>
+            </div>
+          </fieldset>
           <fieldset>
             <legend>Сможете прийти 27 декабря?</legend>
             <div class="choices attendance">
@@ -46,14 +55,19 @@
               <label><input type="radio" name="role" value="judge"> Принимающий, 10:00–12:50</label>
             </div>
             <fieldset id="judge" hidden disabled>
-              <label>Предпочтение по классу
-                <select name="grade"><option value="">Без предпочтений</option><option>4-й</option><option>5-й</option><option>6-й</option></select>
-              </label>
+              <fieldset class="grade-options">
+                <legend>Предпочтения по классам</legend>
+                <div class="choices">
+                  <label><input type="checkbox" name="grade" value="4-й"> 4-й</label>
+                  <label><input type="checkbox" name="grade" value="5-й"> 5-й</label>
+                  <label><input type="checkbox" name="grade" value="6-й"> 6-й</label>
+                </div>
+                <small>Можно выбрать несколько или оставить пустым.</small>
+              </fieldset>
               <div class="choices">
                 <label><input type="checkbox" name="stay"> Могу остаться после устного тура</label>
               </div>
               <label id="until" hidden>До какого времени? <input type="time" name="until" min="12:51" max="15:10"></label>
-              <small>Сумму доплаты и назначение подтвердим в личке.</small>
             </fieldset>
             <label>Ограничения по времени
               <input name="note" maxlength="300" placeholder="Например, смогу приехать к 10:15">

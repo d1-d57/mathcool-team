@@ -5,7 +5,7 @@ const submit = form.querySelector('button[type="submit"]');
 const dialog = document.querySelector('#parking-dialog');
 const parkingEdit = document.querySelector('#parking-edit');
 const carFields = document.querySelector('#car-fields');
-const checkboxes = ['stay', 'camera', 'dinosaur', 'parking', 'parking_already_sent'];
+const checkboxes = ['no_telegram', 'stay', 'camera', 'dinosaur', 'parking', 'parking_already_sent'];
 const parkingNames = ['parking_already_sent', 'car_make', 'car_plate', 'driver_name'];
 const draftKey = 'mathcool-team-2026-12-27';
 
@@ -15,11 +15,22 @@ const responseId = draft.id || crypto.randomUUID();
 for (const [name, value] of Object.entries(draft)) {
   const field = fields.namedItem(name);
   if (!field) continue;
-  if (checkboxes.includes(name)) field.checked = value;
+  if (name === 'grade') {
+    const grades = Array.isArray(value) ? value : [value];
+    for (const option of field) option.checked = grades.includes(option.value);
+  } else if (checkboxes.includes(name)) field.checked = value;
   else field.value = value;
 }
 
 function updateFields() {
+  const alternateContact = fields.no_telegram.checked;
+  document.querySelector('#telegram-field').hidden = alternateContact;
+  fields.telegram.disabled = alternateContact;
+  document.querySelector('#contact-fields').hidden = !alternateContact;
+  document.querySelector('#contact-fields').disabled = !alternateContact;
+  fields.telegram.required = !alternateContact;
+  fields.phone.required = alternateContact && !fields.email.value.trim();
+  fields.email.required = alternateContact && !fields.phone.value.trim();
   const attending = fields.attendance.value !== 'Не смогу';
   const judge = attending && fields.role.value === 'judge';
   const staying = judge && fields.stay.checked;
@@ -72,6 +83,7 @@ form.addEventListener('change', (event) => {
   updateFields();
   if (event.target === fields.parking && fields.parking.checked) openParking(false);
 });
+for (const name of ['phone', 'email']) fields[name].addEventListener('input', updateFields);
 parkingEdit.addEventListener('click', () => openParking(true));
 document.querySelector('#parking-done').addEventListener('click', () => finishParking(true));
 document.querySelector('#parking-cancel').addEventListener('click', () => finishParking(false));
@@ -88,7 +100,9 @@ form.addEventListener('submit', async (event) => {
     finishParking(true);
     return;
   }
-  const data = Object.fromEntries(new FormData(form));
+  const entries = new FormData(form);
+  const data = Object.fromEntries(entries);
+  data.grade = entries.getAll('grade');
   data.id = responseId;
   for (const name of checkboxes) data[name] = name in data;
   submit.disabled = true;
