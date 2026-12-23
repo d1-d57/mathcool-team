@@ -117,3 +117,7 @@ button.secondary { background: var(--paper); border-color: var(--line); color: v
   #intake #status { display: inline; margin-inline-start: .55rem; }
   #intake #status:empty { display: none; }
 }
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.site-header a { color: inherit; text-underline-offset: .2em; }
+.site-header a[aria-current="page"] { text-decoration: none; font-weight: 750; }

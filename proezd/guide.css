@@ -1,0 +1,20 @@
+.guide { width: min(100%, 78rem); padding: clamp(1.25rem, 3.5vw, 3rem); }
+.entrance, .route-grid { display: grid; gap: clamp(1.1rem, 3vw, 2.4rem); }
+.entrance { grid-template-columns: minmax(0, .87fr) minmax(0, 1fr); align-items: start; }
+.guide h1, .guide h2 { margin: 0; max-width: none; }
+.guide h2 { font-size: clamp(1.25rem, 2.2vw, 1.65rem); line-height: 1.2; }
+.guide .date { margin: 0 0 .4rem; color: var(--muted); font-weight: 650; }
+.address { font-size: 1.13rem; font-weight: 650; margin-bottom: 1.4rem; }
+.directions .button { margin-top: 1rem; }
+.guide a:not(.button) { color: var(--action); text-underline-offset: .17em; }
+.map { position: relative; margin: 0; border-radius: .65rem; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.map img { width: 100%; height: auto; display: block; }
+.map svg { position: absolute; width: 100%; height: auto; inset: 0 auto auto 0; pointer-events: none; }
+.map figcaption { padding: .5rem .75rem; color: var(--muted); font-size: .88rem; }
+.route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(1.5rem, 4vw, 3rem); }
+.route { min-width: 0; display: grid; grid-template-rows: subgrid; grid-row: span 2; gap: .75rem; }
+.route a { display: inline-block; margin-top: .55rem; }
+@media (max-width: 43rem) {
+  .entrance, .route-grid { grid-template-columns: 1fr; }
+  .route { grid-template-rows: auto auto; grid-row: auto; }
+}
