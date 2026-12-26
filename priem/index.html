@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://math-kluychiki.ru; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Устный приём · MathCool</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><span>MathCool · 27 декабря</span></header>
+  <main>
+    <h1>Устный приём</h1>
+    <p id="status" role="status" aria-live="polite"></p>
+    <form id="login">
+      <label>Код команды <input name="code" type="password" required autocomplete="off"></label>
+      <button>Открыть ведомость</button>
+    </form>
+    <section id="workspace" hidden>
+      <div class="toolbar">
+        <nav id="grades" aria-label="Класс">
+          <button type="button" data-grade="4">4-й</button>
+          <button type="button" data-grade="5">5-й</button>
+          <button type="button" data-grade="6">6-й</button>
+        </nav>
+        <input id="search" type="search" aria-label="Найти участника" placeholder="Найти участника">
+        <button id="refresh" type="button">Синхронизировать</button>
+      </div>
+      <p class="help">Сначала поставьте отметку на карточке. Затем нажмите плюс в ведомости. Закройте приём только после отправки всех отметок.</p>
+      <div class="table-wrap">
+        <table>
+          <thead id="head"></thead><tbody id="rows"></tbody>
+        </table>
+      </div>
+      <section id="admin" hidden>
+        <h2>Штаб</h2>
+        <div class="toolbar">
+          <button id="close" type="button">Завершить ввод и начать сверку</button>
+          <button id="csv" type="button">Скачать CSV</button>
+        </div>
+        <form id="add">
+          <label>Участник <input name="name" required maxlength="120"></label>
+          <label>Класс <select name="grade"><option>4</option><option>5</option><option>6</option></select></label>
+          <button>Добавить</button>
+        </form>
+      </section>
+      <button type="button" id="logout" class="secondary">Выйти</button>
+    </section>
+  </main>
+</body>
+</html>
