@@ -1,76 +1,10 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#113c36">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://math-kluychiki.ru; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Устный приём · MathCool</title>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./app.js"></script>
-</head>
-<body>
-  <header><div class="bar"><strong><span aria-hidden="true">✳</span> MathCool</strong>
-    <span id="date">27 декабря</span><button id="logout" hidden>Выйти</button></div></header>
-  <main>
-    <div id="preview" hidden>Тренировка · вымышленные участники</div>
-    <div id="notice" role="status" aria-live="polite"></div>
-    <section id="welcome">
-      <div class="ticket" aria-hidden="true"><span>1</span><span>2</span><span>+</span></div>
-      <h1>Устный приём</h1>
-      <p>Войдите с личным кодом принимающего.</p>
-      <form id="login" method="post">
-        <label for="code">Личный код</label>
-        <input id="code" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="96">
-        <button class="primary">Продолжить →</button>
-      </form>
-      <p class="hint">Сначала подпишите карточку. В ведомости отмечайте только принятые решения.</p>
-    </section>
-    <section id="identity" hidden>
-      <h1>Кто принимает?</h1>
-      <p>Подтвердите своё имя и класс.</p>
-      <button id="me" class="primary"></button>
-      <button id="wrong" class="quiet">Другое имя</button>
-    </section>
-    <section id="workspace" hidden>
-      <div class="toolbar"><b id="actor"></b><button id="jump" class="link" hidden></button><button id="refresh" class="link">Обновить</button></div>
-      <section id="roster">
-        <h1>Участники</h1>
-        <nav id="grades" aria-label="Класс"></nav>
-        <input id="search" type="search" aria-label="Найти участника" placeholder="Фамилия или номер" autocomplete="off">
-        <p id="found" class="hint"></p>
-        <div id="rows"></div>
-      </section>
-      <section id="card" hidden>
-        <button id="back" class="link">← Все участники</button>
-        <div id="meta"></div>
-        <h1 id="person"></h1>
-        <p id="instruction"></p>
-        <div id="tasks"></div>
-        <p class="hint" id="legend">✓ На сервере　◷ На устройстве</p>
-        <button id="next" class="quiet">Другой участник</button>
-      </section>
-      <details id="outbox" hidden>
-        <summary id="count"></summary>
-        <p>Сверьте с бумагой все записи до выхода. При закрытом вводе передайте их старшему.</p>
-        <div id="pending"></div>
-      </details>
-      <details id="admin" hidden>
-        <summary>Старший принимающий</summary>
-        <form id="add" method="post">
-          <label>Фамилия и имя<input name="name" required maxlength="120" autocomplete="off"></label>
-          <label>Класс<select name="grade"><option>4</option><option>5</option><option>6</option></select></label>
-          <label>Кабинет или пометка<input name="note" maxlength="120" autocomplete="off"></label>
-          <button class="quiet">Добавить участника</button>
-        </form>
-        <button id="csv" class="quiet"></button>
-        <button id="history" class="quiet">Журнал исправлений и приёма</button>
-        <ol id="events" hidden></ol>
-        <button id="close" class="danger">Завершить ввод и начать сверку</button>
-      </details>
-    </section>
-    <noscript>Для ввода нужен JavaScript. Продолжайте на бумаге.</noscript>
-  </main>
-</body>
-</html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>MathCool · Единый вход</title>
+<link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script>
+</head><body><main>
+<h1>Единая ведомость MathCool</h1>
+<p id="info">Устная олимпиада и домино теперь открываются по одной ссылке.</p>
+<a href="https://math-kluychiki.ru/mathcool/">Открыть ведомость →</a>
+</main></body></html>
