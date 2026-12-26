@@ -1,4 +1,4 @@
-const CACHE = 'mathcool-priem-static-v1';
+const CACHE = 'mathcool-priem-static-v2';
 const ASSETS = ['./', './index.html', './style.css', './app.js']
   .map(path => new URL(path, self.registration.scope).href);
 

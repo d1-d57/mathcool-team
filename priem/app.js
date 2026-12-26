@@ -4,7 +4,6 @@ const STATE_KEY = PREFIX + 'state';
 const SESSION_KEY = PREFIX + 'code';
 const QUEUE_PREFIX = PREFIX + 'q:';
 const el = id => document.getElementById(id);
-const TASKS = Array.from({length:10}, (_, index) => index + 1);
 const keyFor = (student, task) => student + ':' + task;
 let code = sessionStorage.getItem(SESSION_KEY) || '';
 let state = null;
@@ -64,6 +63,16 @@ function show(opt = '') {
 
 function render() {
   if (!state) return;
+  const labels = state.taskLabels[grade];
+  const head = document.createElement('tr');
+  for (const [index,value] of ['Участник',...labels].entries()) {
+    const th=document.createElement('th');
+    th.scope='col';
+    th.textContent=value;
+    if (index===0) th.className='first';
+    head.append(th);
+  }
+  el('head').replaceChildren(head);
   const marks = new Set(state.marks.map(([sid,task]) => keyFor(sid,task)));
   const pending = new Set(queued().map(p => keyFor(p.student,p.task)));
   const find = el('search').value.toLocaleLowerCase('ru').trim();
@@ -83,7 +92,8 @@ function render() {
       who.append(note);
     }
     tr.append(who);
-    for (const task of TASKS) {
+    for (const [index,label] of labels.entries()) {
+      const task = index + 1;
       const pair = keyFor(student.id,task);
       const marked = marks.has(pair), waiting = pending.has(pair);
       const td = document.createElement('td');
@@ -91,7 +101,7 @@ function render() {
       button.type = 'button';
       button.className = 'mark' + (waiting ? ' pending' : marked ? ' marked' : '');
       button.textContent = marked || waiting ? '+' : '·';
-      button.setAttribute('aria-label', [student.name,'задача '+task,waiting?'ожидает отправки':marked?'принято':'нет плюса'].join(', '));
+      button.setAttribute('aria-label', [student.name,'задача '+label,waiting?'ожидает отправки':marked?'принято':'нет плюса'].join(', '));
       button.disabled = state.phase === 'open' ? marked || waiting : state.role !== 'admin';
       button.addEventListener('click', () => mark(student,task,marked));
       td.append(button);
@@ -221,16 +231,6 @@ el('csv').addEventListener('click', async () => {
     setTimeout(() => URL.revokeObjectURL(url),500);
   } catch (error) { show(error.message); }
 });
-
-const head=document.createElement('tr');
-for (const value of ['Участник',...TASKS]) {
-  const th=document.createElement('th');
-  th.scope='col';
-  th.textContent=value;
-  if (value==='Участник') th.className='first';
-  head.append(th);
-}
-el('head').append(head);
 
 if (code) {
   try { state=JSON.parse(localStorage.getItem(STATE_KEY)||'null'); } catch {}
