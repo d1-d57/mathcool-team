@@ -1,245 +1,419 @@
-const API = 'https://math-kluychiki.ru/mathcool-priem/api/';
-const PREFIX = 'mathcool-priem-v1:';
-const STATE_KEY = PREFIX + 'state';
-const SESSION_KEY = PREFIX + 'code';
-const QUEUE_PREFIX = PREFIX + 'q:';
-const el = id => document.getElementById(id);
-const keyFor = (student, task) => student + ':' + task;
-let code = sessionStorage.getItem(SESSION_KEY) || '';
-let state = null;
-let grade = 4;
-let syncing = false;
-let message = '';
+'use strict';
+const byId = id => document.getElementById(id);
+const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const API = local ? './api/' : 'https://math-kluychiki.ru/mathcool-priem/api/';
+const PREFIX = 'mc-oral:v2:';
+const old = 'mathcool-priem-v1:';
+let user, state, grade, selected, running, addition, working = false, storageOK = false;
+let legacy = 0, broken = false, offlineReady = false, writeFailure = false;
+const nameSort = new Intl.Collator('ru', {numeric:true});
+const hex = /^[a-f0-9]{32}$/;
+const uuid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),
+  b => b.toString(16).padStart(2, '0')).join('');
 
-class RequestError extends Error {
-  constructor(status, text) {
-    super(text);
-    this.status = status;
-  }
+function announce(message, type = '') {
+  byId('notice').className = type;
+  byId('notice').textContent = message;
 }
-
-async function request(path, data, csv = false) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6500);
+function make(tag, label, cls = '') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = label;
+  return node;
+}
+function button(label, fn, cls) {
+  const node = make('button', label, cls);
+  node.type = 'button';
+  node.onclick = fn;
+  return node;
+}
+function key(op) { return PREFIX + op.scope + ':' + op.op; }
+function queued(all = false) {
+  const items = [];
+  if (!storageOK) return items;
   try {
-    const headers = {Authorization: 'Bearer ' + code};
-    if (data !== undefined) headers['Content-Type'] = 'application/json';
-    const response = await fetch(API + path, {
-      method: data === undefined ? 'GET' : 'POST',
-      headers, cache:'no-store', signal:controller.signal,
-      body:data === undefined ? undefined : JSON.stringify(data)
-    });
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new RequestError(response.status, error.error || 'Сервер пока недоступен.');
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith(PREFIX) || (!all && !k.startsWith(PREFIX + user.scope + ':'))) continue;
+      const raw = localStorage.getItem(k);
+      if (raw === null) continue;
+      try {
+        const op = JSON.parse(raw);
+        if (!hex.test(op.op) || !hex.test(op.scope) || !hex.test(op.student) ||
+            !/^(?:[1-9]|10|[38][аб])$/.test(op.task) || !Number.isInteger(op.rev) ||
+            key(op) !== k) throw Error();
+        items.push(op);
+      } catch { broken = true; }
     }
-    return csv ? await response.text() : await response.json();
-  } finally {
-    clearTimeout(timer);
+  } catch { storageOK = false; }
+  return items;
+}
+function storageWarning() {
+  if (!storageOK) return 'Нет доступа к памяти устройства. Работайте на бумаге.';
+  if (writeFailure) return 'Отметка не сохранилась. Продолжайте на бумаге и сверьте журнал.';
+  if (legacy || broken) return 'Есть отметки прежней версии или повреждённая очередь. Сверьте с бумагой у старшего.';
+  return '';
+}
+function welcome(message = '') {
+  const n = queued(true).length;
+  const parts = [message, storageWarning()];
+  if (n) parts.push('На устройстве ждут отправки: ' + n + '. Войдите под прежним именем.');
+  announce(parts.filter(Boolean).join(' '), message ? 'error' : 'warn');
+}
+async function request(path, data, who = user) {
+  if (!local && location.origin !== 'https://d1-d57.github.io') {
+    throw Error('Откройте страницу по QR или через тренировочный стенд.');
   }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const headers = {};
+    if (who) headers.Authorization = 'Bearer ' + who.token;
+    if (data) headers['Content-Type'] = 'application/json';
+    const response = await fetch(API + path, {method:data ? 'POST' : 'GET', headers,
+      body:data ? JSON.stringify(data) : undefined, cache:'no-store',
+      credentials:'omit', signal:controller.signal, redirect:'error'});
+    if (response.ok && path.startsWith('csv/')) return await response.text();
+    const result = await response.json();
+    if (!response.ok) throw Object.assign(Error(result.error), {status:response.status});
+    return result;
+  } catch (error) {
+    if (error.status) throw error;
+    throw Error('Нет связи. Проверьте очередь и карточку.');
+  } finally { clearTimeout(timeout); }
 }
-
-function queued() {
-  const values = [];
-  for (let i=0; i<localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (!key || !key.startsWith(QUEUE_PREFIX)) continue;
-    const [student, task] = key.slice(QUEUE_PREFIX.length).split(':').map(Number);
-    values.push({student,task});
+function logout(message = '') {
+  const previous = user;
+  user = state = selected = running = addition = null;
+  document.body.classList.remove('active');
+  byId('refresh').disabled = false;
+  working = false;
+  if (previous) request('logout', {}, previous).catch(() => {});
+  for (const id of ['actor','jump','rows','tasks','person','meta','me','pending','events','grades','count','found']) {
+    byId(id).replaceChildren();
   }
-  return values;
+  for (const id of ['workspace','logout','identity','events','admin']) byId(id).hidden = true;
+  byId('admin').open = byId('outbox').open = false;
+  byId('welcome').hidden = byId('date').hidden = false;
+  byId('search').value = '';
+  byId('login').reset();
+  byId('add').reset();
+  byId('me').disabled = false;
+  welcome(message);
+}
+function fail(error, who) {
+  if (user !== who) return;
+  if (error.status === 401) logout(error.message);
+  else announce(error.message, 'error');
 }
 
-function cacheState(next) {
-  state = next;
-  localStorage.setItem(STATE_KEY, JSON.stringify(next));
-}
-
-function show(opt = '') {
-  message = opt;
-  const n = queued().length;
-  el('status').textContent = [message, n ? 'Ждут отправки: ' + n : ''].filter(Boolean).join(' · ');
-}
+byId('login').onsubmit = async event => {
+  event.preventDefault();
+  const submit = event.target.querySelector('button');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  const code = byId('code').value.trim();
+  event.target.reset();
+  announce('Проверяем код…');
+  try {
+    const identity = await request('login', {code}, null);
+    if (!identity.token || !hex.test(identity.scope) || !identity.grades?.length) throw Error('Проверьте версию сервера.');
+    user = identity;
+    byId('preview').hidden = !(local || user.pilot);
+    byId('welcome').hidden = byId('date').hidden = true;
+    byId('identity').hidden = byId('logout').hidden = false;
+    byId('me').textContent = user.name + ' · ' + user.grades[0] + ' класс →';
+    announce('');
+  } catch (error) { welcome(error.message); }
+  finally { submit.disabled = false; }
+};
+byId('me').onclick = async () => {
+  const who = user;
+  byId('me').disabled = true;
+  announce('Открываем список…');
+  try {
+    const data = await request('state');
+    if (user !== who) return;
+    if (data.scope !== who.scope) return logout('Сменился тур. Войдите заново.');
+    state = data;
+    grade = who.grades[0];
+    byId('add').elements.grade.value = grade;
+    byId('identity').hidden = true;
+    byId('workspace').hidden = false;
+    document.body.classList.add('active');
+    byId('admin').hidden = !user.admin;
+    byId('grades').replaceChildren(...user.grades.map(g => {
+      const node = button(g + ' класс', () => {
+        grade = g;
+        byId('add').elements.grade.value = grade;
+        back();
+      });
+      node.dataset.grade = g;
+      return node;
+    }));
+    render();
+    sync();
+  } catch (error) { fail(error, who); }
+  finally { byId('me').disabled = false; }
+};
 
 function render() {
   if (!state) return;
-  const labels = state.taskLabels[grade];
-  const head = document.createElement('tr');
-  for (const [index,value] of ['Участник',...labels].entries()) {
-    const th=document.createElement('th');
-    th.scope='col';
-    th.textContent=value;
-    if (index===0) th.className='first';
-    head.append(th);
+  const queue = queued();
+  const review = state.phase === 'review';
+  byId('actor').textContent = user.name + (user.viewer ? ' · Просмотр' : review ? ' · Сверка' : ' · Приём');
+  byId('refresh').disabled = running === user;
+  byId('jump').hidden = byId('outbox').hidden = !queue.length;
+  byId('jump').textContent = 'Очередь · ' + queue.length;
+  byId('count').textContent = 'На устройстве: ' + queue.length + ' · Проверить';
+  byId('pending').replaceChildren(...queue.map(op => {
+    const p = state.students.find(s => s.id === op.student);
+    const line = make('div', (p ? p.grade + ' кл. · №' + p.number + ' ' + p.name : 'Нет доступа к участнику') +
+      ' · Задача ' + op.task);
+    if (!running && (review || user.admin)) line.append(button('Передано старшему', () => {
+      if (!confirm('Старший сверил эту отметку с карточкой? Удалить её из очереди телефона?')) return;
+      try {
+        localStorage.removeItem(key(op));
+        render();
+        announce('Убрано из очереди. Серверная запись не менялась.');
+      } catch { announce('Не удалось изменить очередь.', 'error'); }
+    }));
+    return line;
+  }));
+  byId('roster').hidden = !!selected;
+  byId('card').hidden = !selected;
+  byId('admin').hidden = !user.admin || !!selected;
+  byId('close').hidden = byId('add').hidden = review;
+  byId('csv').textContent = 'Скачать CSV · ' + grade + ' класс';
+  for (const child of byId('grades').children) {
+    child.setAttribute('aria-pressed', String(Number(child.dataset.grade) === grade));
   }
-  el('head').replaceChildren(head);
-  const marks = new Set(state.marks.map(([sid,task]) => keyFor(sid,task)));
-  const pending = new Set(queued().map(p => keyFor(p.student,p.task)));
-  const find = el('search').value.toLocaleLowerCase('ru').trim();
-  const rows = state.students
-    .filter(x => x.grade===grade && x.name.toLocaleLowerCase('ru').includes(find))
-    .sort((a,b) => a.name.localeCompare(b.name,'ru'));
-  const fragment = document.createDocumentFragment();
-  for (const student of rows) {
-    const tr = document.createElement('tr');
-    const who = document.createElement('th');
-    who.scope = 'row';
-    who.className = 'first';
-    who.textContent = student.name;
-    if (student.note) {
-      const note = document.createElement('small');
-      note.textContent = student.note;
-      who.append(note);
-    }
-    tr.append(who);
-    for (const [index,label] of labels.entries()) {
-      const task = index + 1;
-      const pair = keyFor(student.id,task);
-      const marked = marks.has(pair), waiting = pending.has(pair);
-      const td = document.createElement('td');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'mark' + (waiting ? ' pending' : marked ? ' marked' : '');
-      button.textContent = marked || waiting ? '+' : '·';
-      button.setAttribute('aria-label', [student.name,'задача '+label,waiting?'ожидает отправки':marked?'принято':'нет плюса'].join(', '));
-      button.disabled = state.phase === 'open' ? marked || waiting : state.role !== 'admin';
-      button.addEventListener('click', () => mark(student,task,marked));
-      td.append(button);
-      tr.append(td);
-    }
-    fragment.append(tr);
+  if (selected) {
+    const pupil = state.students.find(s => s.id === selected);
+    if (!pupil) return back();
+    byId('person').textContent = pupil.name;
+    byId('meta').textContent = details(pupil);
+    byId('instruction').textContent = user.viewer ? 'Только просмотр. Галочки обозначают принятые решения.' : review ? (user.admin ?
+      'Сверка по карточке. Выберите пункт для исправления.' : 'Ввод завершён. Сверьте плюсы с карточкой.') :
+      'Подпишите карточку и нажмите на принятую задачу.';
+    byId('tasks').replaceChildren(...state.tasks[grade].map(label => {
+      const mark = pupil.marks[label];
+      const waiting = queue.some(op => op.student === pupil.id && op.task === label);
+      const cls = waiting ? 'waiting' : mark?.active ? 'saved' : '';
+      const node = button(label, () => tap(pupil, label, mark), cls);
+      node.append(make('i', waiting ? '◷' : mark?.active ? '✓' : user.viewer || (review && !user.admin) ? '·' : '+'));
+      node.setAttribute('aria-label', 'Задача ' + label + (waiting ? ', на устройстве' :
+        mark?.active ? ', принята' : ', без отметки'));
+      node.disabled = user.viewer || waiting || (review ? !user.admin || working : !!mark?.active || !storageOK || writeFailure);
+      return node;
+    }));
+  } else {
+    renderRows();
   }
-  el('rows').replaceChildren(fragment);
-  for (const tab of el('grades').querySelectorAll('button')) {
-    tab.setAttribute('aria-pressed', Number(tab.dataset.grade) === grade);
-  }
-  el('admin').hidden = state.role !== 'admin';
-  el('close').hidden = state.phase !== 'open';
+}
+function details(p) {
+  return [p.grade + ' класс', '№' + p.number, p.note].filter(Boolean).join(' · ');
+}
+function normal(text) { return text.toLowerCase().replaceAll('ё', 'е').trim(); }
+function renderRows() {
+  const query = normal(byId('search').value);
+  const list = state.students.filter(p => p.grade === grade &&
+    (normal(p.name).includes(query) || String(p.number) === query.replace(/^№/, '')))
+    .sort((a,b) => nameSort.compare(a.name,b.name) || a.number - b.number);
+  byId('found').textContent = list.length ? 'В списке: ' + list.length : 'Совпадений нет. Проверьте класс или фамилию.';
+  byId('rows').replaceChildren(...list.map(p => {
+    const row = button('', () => {
+      selected = p.id;
+      render();
+      window.scrollTo(0,0);
+    }, 'row');
+    const name = make('span', p.name);
+    name.append(make('small', details(p)));
+    const n = Object.values(p.marks).filter(x => x.active).length;
+    row.append(name, make('span', (n ? n + ' ✓　' : '') + '›'));
+    return row;
+  }));
+}
+function back() {
+  selected = null;
+  byId('search').value = '';
+  render();
+  window.scrollTo(0,0);
 }
 
-async function mark(student, task, marked) {
+function tap(pupil, task, mark) {
+  if (user.viewer) return;
+  const op = {op:uuid(), scope:user.scope, student:pupil.id, task, rev:mark?.rev || 0};
   if (state.phase === 'review') {
-    if (!confirm((marked ? 'Снять плюс' : 'Поставить плюс') + ' по карточке?')) return;
-    try {
-      await request('correction', {student:student.id,task,value:!marked});
-      await sync();
-    } catch (error) { show(error.message); }
+    if (!user.admin || working) return;
+    const value = !mark?.active;
+    const reason = prompt((value ? 'Поставить' : 'Снять') + ' плюс по карточке? ' +
+      pupil.name + ' · №' + pupil.number + ' · задача ' + task + '. Укажите причину.');
+    if (reason?.trim()) action('correction', {...op,value,reason:reason.trim()});
     return;
   }
+  if (mark?.active || !storageOK || queued().some(p => p.student === pupil.id && p.task === task)) return;
   try {
-    localStorage.setItem(QUEUE_PREFIX + keyFor(student.id,task), '1');
+    localStorage.setItem(key(op), JSON.stringify(op));
   } catch {
-    show('Отметка не записалась на устройстве. Сохраните её на бумаге.');
+    writeFailure = true;
+    render();
+    announce('Не удалось записать плюс на устройстве. Сохраните на бумаге!', 'error');
     return;
   }
+  announce('Задача ' + task + ' · на устройстве', 'warn');
   render();
-  show('Плюс записан на устройстве.');
-  await sync();
+  sync();
 }
 
 async function sync() {
-  if (!code || syncing) return;
-  syncing = true;
+  if (!state || running || working) return;
+  const who = user;
+  running = who;
+  byId('refresh').disabled = true;
+  let conflict = '';
   try {
-    let todo = queued();
-    while (todo.length) {
-      const batch = todo.slice(0,40);
-      const result = await request('marks',batch);
-      const seen = new Set(state.marks.map(([sid,task]) => keyFor(sid,task)));
-      const additions = result.saved.filter(([sid,task]) => !seen.has(keyFor(sid,task)));
-      // Record the server receipt locally before clearing queued operations.
-      cacheState({...state, marks:[...state.marks,...additions]});
-      for (const [sid,task] of result.saved) localStorage.removeItem(QUEUE_PREFIX + keyFor(sid,task));
-      todo = queued();
+    // Keep receipts until an authoritative snapshot is available, even after a lost response.
+    const sent = [];
+    for (const op of queued()) {
+      if (user !== who) return;
+      try {
+        const receipt = await request('marks', op, who);
+        if (receipt.op !== op.op) throw Error('Нет подтверждения записи.');
+        sent.push(op);
+      } catch (error) {
+        if (![400,403,409].includes(error.status)) throw error;
+        conflict = error.message;
+      }
     }
-    cacheState(await request('state'));
-    show(state.phase==='review' ? 'Идёт сверка карточек.' : 'Отметки синхронизированы.');
+    if (user !== who) return;
+    const latest = await request('state', null, who);
+    if (user !== who) return;
+    if (latest.scope !== who.scope) return logout('Сменился тур. Войдите заново.');
+    state = latest;
+    for (const op of sent) localStorage.removeItem(key(op));
+    const remaining = queued().length;
+    if (conflict || storageWarning()) announce(conflict || storageWarning(), 'warn');
+    else if (remaining) {
+      announce('Идёт отправка отметок…', 'warn');
+      setTimeout(() => { if (user === who) sync(); }, 0);
+    } else if (state.phase === 'review') announce('Приём закрыт. Идёт сверка карточек.');
+    else if (!offlineReady) announce('Связь есть. Перезагрузка без сети пока недоступна.', 'warn');
+    else announce('✓ Все отметки на сервере');
   } catch (error) {
-    if (error.status === 409) {
-      try { cacheState(await request('state')); } catch {}
-      show(error.message);
-    } else {
-      show(error instanceof RequestError ? error.message : 'Связи нет. Новые плюсы остаются на устройстве.');
-    }
+    fail(error, who);
   } finally {
-    syncing=false;
-    render();
+    if (running === who) {
+      running = null;
+      render();
+    }
   }
 }
 
-function openWorkspace() {
-  el('login').hidden = true;
-  el('workspace').hidden = false;
+async function action(path, payload) {
+  if (working || running) return announce('Идёт обновление. Повторите через секунду.', 'warn');
+  const who = user;
+  working = true;
   render();
-}
-
-el('login').addEventListener('submit',async event => {
-  event.preventDefault();
-  code = event.currentTarget.elements.code.value.trim();
   try {
-    cacheState(await request('state'));
-    sessionStorage.setItem(SESSION_KEY,code);
-    event.target.reset();
-    openWorkspace();
+    await request(path, payload, who);
+    if (user !== who) return;
+    if (path === 'student') {
+      addition = null;
+      byId('add').reset();
+      byId('add').elements.grade.value = grade;
+    }
+    byId('events').hidden = true;
+    working = false;
     await sync();
   } catch (error) {
-    code='';
-    show(error instanceof RequestError ? error.message : 'Не удалось открыть список. Проверьте связь.');
+    fail(error, who);
+  } finally {
+    if (user === who) { working = false; render(); }
   }
-});
-
-el('grades').addEventListener('click',event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  grade=Number(button.dataset.grade);
-  el('search').value='';
-  render();
-});
-el('search').addEventListener('input',render);
-el('refresh').addEventListener('click',sync);
-el('logout').addEventListener('click', () => {
-  if (queued().length) {
-    show('Сначала отправьте очередь или передайте отметки в штаб.');
-    return;
-  }
-  sessionStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(STATE_KEY);
-  location.reload();
-});
-
-el('close').addEventListener('click', async () => {
-  if (!confirm('Все принимающие отправили очередь? После этого плюсы правит штаб по бумажным карточкам.')) return;
-  try { await request('close',{}); await sync(); } catch (error) { show(error.message); }
-});
-el('add').addEventListener('submit', async event => {
-  event.preventDefault();
-  const fields = event.currentTarget.elements;
-  try {
-    await request('student',{name:fields.name.value,grade:Number(fields.grade.value)});
-    event.target.reset();
-    await sync();
-  } catch (error) { show(error.message); }
-});
-el('csv').addEventListener('click', async () => {
-  try {
-    const csv=await request('csv',undefined,true);
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');
-    a.href=url;
-    a.download='mathcool-ustnaya-27-12.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url),500);
-  } catch (error) { show(error.message); }
-});
-
-if (code) {
-  try { state=JSON.parse(localStorage.getItem(STATE_KEY)||'null'); } catch {}
-  if (state) { openWorkspace(); sync(); }
-  else { sessionStorage.removeItem(SESSION_KEY); code=''; }
 }
-window.addEventListener('online',sync);
-window.addEventListener('storage',event => {
-  if (event.key?.startsWith(QUEUE_PREFIX)) { render(); show(message); }
+byId('close').onclick = () => {
+  if (queued().length) {
+    byId('jump').click();
+    return announce('Сначала отправьте очередь или сверьте по карточкам.', 'warn');
+  }
+  if ((queued(true).length || storageWarning()) &&
+      !confirm('Есть чужая или старая очередь, либо память недоступна. Закрыть ввод можно только после ручной сверки. Все карточки проверены? Записи останутся на устройстве.')) return;
+  if (confirm('Все принимающие отправили очередь со своих телефонов? Закрытие необратимо. Дальше только сверка старшим.')) {
+    action('close', {scope:user.scope});
+  }
+};
+byId('add').onsubmit = event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.target));
+  data.grade = Number(data.grade);
+  if (confirm('Проверьте, что участника ещё нет. Добавить ' + data.name + ' в ' + data.grade + ' класс?')) {
+    const signature = JSON.stringify(data);
+    if (addition?.signature !== signature) addition = {signature, op:uuid()};
+    action('student', {...data, scope:user.scope, op:addition.op});
+  }
+};
+byId('csv').onclick = async () => {
+  const who = user, g = grade;
+  try {
+    const content = await request('csv/' + g);
+    if (user !== who) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff',content], {type:'text/csv;charset=utf-8'}));
+    link.download = 'mathcool-' + g + '.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  } catch (error) { fail(error, who); }
+};
+byId('history').onclick = async () => {
+  const who = user;
+  const events = byId('events');
+  if (!events.hidden) { events.hidden = true; return; }
+  try {
+    const list = await request('journal');
+    if (user !== who) return;
+    const verbs = {add:'Добавление',close:'Закрытие',mark:'Плюс',duplicate:'Повтор',
+      restore:'Плюс по карточке',remove:'Снятие'};
+    events.replaceChildren(...list.map(r => make('li', [r.created + ' UTC', r.actor,
+      r.number && '№' + r.number, r.task && 'задача ' + r.task, verbs[r.action], r.reason].filter(Boolean).join(' · '))));
+    if (!list.length) events.append(make('li', 'Пока нет записей.'));
+    events.hidden = false;
+  } catch (error) { fail(error, who); }
+};
+byId('back').onclick = byId('next').onclick = back;
+byId('search').oninput = renderRows;
+byId('jump').onclick = () => {
+  byId('outbox').open = true;
+  byId('outbox').scrollIntoView({block:'center'});
+};
+byId('refresh').onclick = sync;
+byId('logout').onclick = byId('wrong').onclick = () => logout();
+byId('preview').hidden = !local;
+try {
+  localStorage.removeItem(old + 'state');
+  sessionStorage.removeItem(old + 'code');
+  legacy = Object.keys(localStorage).filter(k => k.startsWith(old + 'q:')).length;
+  const test = PREFIX + 'test-' + uuid();
+  localStorage.setItem(test, '1');
+  localStorage.removeItem(test);
+  storageOK = true;
+} catch {}
+welcome();
+window.addEventListener('online', sync);
+window.addEventListener('offline', () => {
+  if (state) announce('Нет сети. Плюсы на устройстве.', 'warn');
 });
-setInterval(sync,8000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+window.addEventListener('storage', event => {
+  if (event.key && !event.key.startsWith(PREFIX)) return;
+  if (!user) welcome();
+  else if (state) { render(); sync(); }
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) logout();
+});
+setInterval(() => { if (!document.hidden) sync(); }, 12000);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { offlineReady = true; })
+    .catch(() => { offlineReady = false; });
+}

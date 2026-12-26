@@ -1,10 +1,10 @@
-const CACHE = 'mathcool-priem-static-v2';
+const CACHE = 'mathcool-priem-static-v4';
 const ASSETS = ['./', './index.html', './style.css', './app.js']
   .map(path => new URL(path, self.registration.scope).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))
-    .then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache =>
+    cache.addAll(ASSETS.map(url => new Request(url, {cache:'reload'})))));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
@@ -13,6 +13,6 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !ASSETS.includes(event.request.url)) return;
-  event.respondWith(fetch(event.request).catch(() => caches.open(CACHE)
-    .then(cache => cache.match(event.request))));
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(event.request))
+    .then(response => response || fetch(event.request)));
 });
