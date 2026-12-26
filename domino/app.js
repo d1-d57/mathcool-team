@@ -7,5 +7,5 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 if (pending && document.getElementById('info')) {
   document.getElementById('info').textContent = 'На этом устройстве остались записи старой тренировки. Они не перенесутся в рабочий тур.';
 } else {
-  location.replace('https://math-kluychiki.ru/mathcool/');
+  location.replace('https://d1-d57.github.io/mathcool-team/priem/');
 }

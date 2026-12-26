@@ -1,0 +1,35 @@
+dialog.pp-open{width:min(98vw,1720px);max-width:98vw;max-height:97dvh;padding:14px}
+.pp-open h2{font-size:1.3rem}
+.pp-root,.pp-left,.pp-right{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pp-note{font-size:14px;color:var(--muted);line-height:1.35}
+.pp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pp-bar>span,.pp-bar>strong:last-child{font-size:14px;color:var(--muted)}
+.pp-action{padding:7px 12px;min-width:44px}
+.pp-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);gap:16px}
+.pp-left{position:sticky;top:0;align-self:start}
+.pp-view{height:clamp(250px,61dvh,950px);overflow:auto;background:#e2e8e1;border-radius:12px;overscroll-behavior:contain;display:grid;grid-template-columns:max-content;grid-template-rows:max-content;justify-content:safe center;align-content:safe center}
+.pp-view canvas{display:block;max-width:none}
+.pp-view p{max-width:min(65vw,260px);text-align:center}
+.pp-fields{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px}
+.pp-fields label{min-width:0;margin:0;font-size:14px;color:var(--muted)}
+.pp-fields select{display:block;margin:4px 0 0;width:100%;font-size:16px;color:var(--ink)}
+.pp-marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));gap:5px}
+.pp-marks:empty,.pp-list:empty{display:none}
+.pp-marks button{display:flex;flex-direction:column;align-items:center;padding:4px 2px;gap:2px;line-height:1.25}
+.pp-marks span{font-size:.92rem}
+.pp-marks strong{font-size:1.25rem}
+.pp-marks [aria-pressed=true]{background:var(--gold);border:2px solid #ae5a00;color:#743906;padding:3px 1px}
+.pp-done{background:var(--green);color:white}
+.pp-right>.pp-bar:has(+.pp-list){border-top:1px solid var(--line);padding-top:10px;justify-content:space-between}
+.pp-list{display:grid;gap:4px;max-height:25dvh;overflow:auto}
+.pp-list button{text-align:left;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:760px){
+ dialog.pp-open{padding:10px}
+ .pp-grid{grid-template-columns:100%;gap:8px}
+ .pp-left{position:static}
+ .pp-root,.pp-left,.pp-right{gap:7px}
+ .pp-view{height:34dvh}
+ .pp-action{padding-inline:8px;font-size:15px}
+ .pp-marks{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .pp-marks button{min-width:0}
+}

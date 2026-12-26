@@ -1,0 +1,32 @@
+.guide{line-height:1.55}.guide h2{font-size:1.23rem;margin:22px 0 8px}
+.guide p,.guide li{color:#193933}.guide li{margin:8px 0}
+.guide ul,.guide ol{padding-left:22px}.guide strong{color:#0a433a}
+dialog:has(.guide),dialog:has(.fragments){width:min(96vw,860px)}
+.guide>p:first-child{margin-top:4px}
+.original-fragment{display:block;width:100%;height:auto;margin:8px 0;background:white;min-height:26px}
+.fragments details summary{font-weight:bold;cursor:pointer}
+.peek{position:fixed;top:6vh;right:2vw;width:min(45vw,580px);max-height:87vh;overflow:hidden;padding:15px;
+ pointer-events:none;z-index:15;border-radius:12px;background:white;box-shadow:0 6px 40px #102f3055}
+.peek.left{right:auto;left:2vw}
+.lesson-grid,.miss-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0}
+.miss-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lesson-grid button,.miss-options button{padding:5px 1px}
+.picked{background:#103d38;color:#fff}
+.pupil-name{display:block;text-align:left;width:100%;border:0;border-radius:0;font-weight:700}
+.pupil-name:disabled{opacity:1}
+.tasks button .mistake{position:absolute;left:3px;top:1px;color:#8b3910;font-size:13px;font-weight:750}
+.tasks button.saved .mistake{color:white}
+.tasks button.exhausted{background:#fff0df;border-color:#da9d50}
+.tasks button[data-task]{-webkit-touch-callout:none}
+@media(min-width:920px){.pupil-name{padding-right:7px}}
+#bar #library{display:grid;place-items:center;min-width:44px;background:transparent;border:0;padding:0}
+#bar #library svg{width:24px;height:24px}
+#bar #mode[hidden]+#library,#bar #mode[hidden]+#library[hidden]+#profile{margin-left:auto}
+#packetList summary{font-weight:680;cursor:pointer}
+#packetList h3{margin:14px 0 8px}
+#packetList small{margin-top:14px}
+#reader .reader-nav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin:6px 0 14px}
+#reader .reader-nav button:first-child,#reader .reader-nav button:last-child{font-size:21px;padding:0}
+#reader .key-result{font-weight:700;font-size:1.28rem;padding:12px;background:#dff0dc;border-radius:10px}
+dialog:has(#reader),dialog:has(#packetList){width:min(96vw,810px)}
+#reader h3{margin:16px 0 8px}

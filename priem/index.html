@@ -1,10 +1,51 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>MathCool · Единый вход</title>
-<link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script>
-</head><body><main>
-<h1>Единая ведомость MathCool</h1>
-<p id="info">Устная олимпиада и домино теперь открываются по одной ссылке.</p>
-<a href="https://math-kluychiki.ru/mathcool/">Открыть ведомость →</a>
-</main></body></html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103d38"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://math-kluychiki.ru; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' blob:">
+<title>MathCool · Олимпиада</title>
+<link rel="stylesheet" href="./site.css?v=7.3"><link rel="stylesheet" href="./fast.css?v=7.3">
+<script defer src="./fast.js?v=7.3"></script><script defer src="./main.js?v=7.3"></script><script defer src="./book.js?v=7.3"></script>
+<link rel="stylesheet" href="./staff.css?v=7.3"><link rel="stylesheet" href="./reconcile.css?v=7.3">
+<script defer src="./reconcile.js?v=7.3"></script><script defer src="./staff.js?v=7.3"></script>
+</head>
+<body>
+<header hidden><div class="top">
+<div id="sections" hidden aria-label="Раздел"></div></div></header>
+<main id="login">
+
+ <form id="enter" method="post">
+
+ <input aria-label="Личный код" id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" placeholder="••••" autocomplete="off" autofocus required>
+</form>
+ <p id="entryNote" role="status"></p>
+
+</main>
+<div id="inside" hidden>
+
+<div id="flash" role="status" hidden></div>
+<main id="shell">
+<div class="line" id="bar"><button type="button" id="context" aria-haspopup="dialog"></button><small id="mode" hidden></small>
+<button type="button" id="library" aria-label="Условия и решения" title="Условия и решения" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>
+</button>
+<button id="profile" aria-label="Профиль" title="Профиль">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>
+</button></div>
+<section id="oral" hidden><div id="students"></div></section>
+<section id="fast" hidden></section>
+<section id="board" hidden><div class="line">
+<h2>Табло домино</h2><button id="project">На весь экран</button></div>
+<div class="line"><div class="pills" id="filters"></div><small id="asof"></small></div>
+<div id="scores"></div><p id="scoreTip"></p></section>
+<section id="desk" hidden><h2>Управление</h2><div id="tools"></div></section>
+<section id="materials" hidden><div class="line"><h2>Материалы домино</h2><button id="deskBack">← Назад</button></div>
+<div id="editor"></div></section>
+<button id="network" hidden></button>
+</main>
+</div>
+<dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="cross" aria-label="Закрыть">×</button></div>
+<div id="body"></div><p class="error" id="modalError" role="alert"></p></dialog>
+<noscript>Для работы нужен JavaScript. Продолжайте на бумаге.</noscript>
+</body></html>
