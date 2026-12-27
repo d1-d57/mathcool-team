@@ -66,6 +66,7 @@ window.fastBoard=(()=>{
   signature=key;freeImages();root.replaceChildren();
   if(!team){
    const list=el('div','','list');
+   if(writable())list.append(btn('Найти команду',teamSearch,'primary'));
    opts.teams.forEach((v,i)=>{
     const b=btn('',()=>choose(v),'row fb-team');
     b.dataset.team=v.number;

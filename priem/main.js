@@ -434,17 +434,46 @@ function teamSettings(){
  items.push(btn('Добавить команду',()=>editTeam({number:Math.max(0,...state.teams.map(t=>t.number))+1,room,label:'Новая команда',title:'',members:'',confirmed:true,revision:-1})));
  modal('Составы команд',...items);
 }
-function editTeam(t){
+function teamSearch(){
+ if(!me?.room||!state?.teams)return;
+ const [label,query]=input('Фамилия участника');
+ query.type='search';query.autocomplete='off';query.enterKeyHint='search';
+ const results=el('div','','list');
+ const normalize=text=>text.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
+ const show=()=>{
+  results.replaceChildren();
+  const text=normalize(query.value);
+  if(text.length<2){results.append(el('p','Введите хотя бы две буквы фамилии.'));return}
+  const words=text.split(' ');
+  for(const t of state.teams){
+   const people=t.members.split('\n').filter(name=>words.every(word=>normalize(name).includes(word)));
+   if(!people.length)continue;
+   const caption='№'+t.number+' · '+t.title+(t.confirmed?' · в игре, каб. '+t.room:'');
+   const option=btn('',()=>editTeam(t,{fromSearch:true}),'row');
+   option.append(el('span',caption),el('small',people.join(', ')));
+   results.append(option);
+  }
+  if(!results.children.length)results.append(el('p','Команда не найдена. Проверьте фамилию другого участника.'));
+ };
+ query.addEventListener('input',show);
+ show();modal('Найти команду',label,results);query.focus();
+}
+function editTeam(t,{fromSearch=false}={}){
  const [a,title]=input('Название команды',t.title),[b,names]=input('Состав · по одному участнику в строке',t.members,'textarea');
  const [c,where]=input('Кабинет','','select');
- [20,21,22].forEach(r=>where.add(new Option('№'+r,r)));where.value=t.room;
- const check=el('input');check.type='checkbox';check.checked=t.confirmed||t.revision===-1;
+ [20,21,22].forEach(r=>where.add(new Option('№'+r,r)));where.value=fromSearch&&!t.confirmed?room:t.room;
+ const check=el('input');check.type='checkbox';check.checked=fromSearch||t.confirmed||t.revision===-1;
  const l=el('label',' В игре · открыть ввод');l.prepend(check);
  const items=[el('p',t.label),a,b,c,l,el('small','Перевести в другой кабинет можно до первого ответа.')];
- if(state.stages[t.room].phase==='open')items.push(btn('Сохранить',()=>direct('team',{team:t.number,title:title.value.trim(),members:names.value,
-  room:Number(where.value),confirmed:check.checked,revision:t.revision},()=>{fastBoard.reset();render()}),'primary'));
+ if(fromSearch&&!t.confirmed){title.value=t.title===t.label?'':t.title;title.placeholder='Со слов капитана';}
+ if(state.stages[t.room].phase==='open')items.push(btn(fromSearch&&!t.confirmed?'Зарегистрировать':'Сохранить',()=>{
+  if(!title.value.trim()){title.focus();return}
+  return direct('team',{team:t.number,title:title.value.trim(),members:names.value,
+   room:Number(where.value),confirmed:check.checked,revision:t.revision},()=>{fastBoard.reset();render()});
+ },'primary'));
  else for(const i of [title,names,where,check])i.disabled=true;
  modal('Команда №'+t.number,...items);
+ if(fromSearch&&!t.confirmed)title.focus();
 }
 function scores(){
  pills($('filters'),[[0,'Все'],[20,'20'],[21,'21'],[22,'22']],filter,r=>{filter=r;scores()});

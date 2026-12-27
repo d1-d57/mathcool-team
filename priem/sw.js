@@ -1,5 +1,5 @@
-const CACHE='mc-hub-v7.3';
-const PUBLIC=['./','./index.html','./site.css?v=7.3','./fast.css?v=7.3','./main.js?v=7.3','./book.js?v=7.3','./staff.js?v=7.3','./staff.css?v=7.3','./reconcile.js?v=7.3','./reconcile.css?v=7.3','./fast.js?v=7.3'].map(x=>new URL(x,self.registration.scope).href);
+const CACHE='mc-hub-v7.4';
+const PUBLIC=['./','./index.html','./site.css?v=7.4','./fast.css?v=7.4','./main.js?v=7.4','./book.js?v=7.4','./staff.js?v=7.4','./staff.css?v=7.4','./reconcile.js?v=7.4','./reconcile.css?v=7.4','./fast.js?v=7.4'].map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PUBLIC.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mc-hub-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
